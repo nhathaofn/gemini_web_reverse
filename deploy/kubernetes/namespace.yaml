@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gemini-runtime
+  labels:
+    app.kubernetes.io/part-of: gemini-web-runtime
+    gwr.openai/egress-profile: reverse-only

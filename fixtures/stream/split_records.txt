@@ -1,0 +1,4 @@
+)]}'
+[["wrb.fr","rpc","[null,\"conversation-1\",null,null,[[\"choice-1\",[\"Hel\"]]]]"]]
+[["wrb.fr","rpc","[null,\"conversation-1\",null,null,[[\"choice-1\",[\"Hello\"]]]]"]]
+[["wrb.fr","rpc","[null,\"conversation-1\",null,null,[[\"choice-1\",[\"Hello world\"]]]]"]]

@@ -1,0 +1,11 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: gemini-web-runtime
+  namespace: gemini-runtime
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: gemini-web-runtime
+      app.kubernetes.io/component: runtime

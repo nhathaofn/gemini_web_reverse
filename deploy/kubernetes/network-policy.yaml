@@ -1,0 +1,75 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: gemini-web-runtime-default-deny
+  namespace: gemini-runtime
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: gemini-web-runtime
+      app.kubernetes.io/component: runtime
+  policyTypes:
+    - Ingress
+    - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: gemini-web-runtime-ingress-from-runtime-clients
+  namespace: gemini-runtime
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: gemini-web-runtime
+      app.kubernetes.io/component: runtime
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: backend
+          podSelector:
+            matchLabels:
+              gwr.openai/role: runtime-client
+      ports:
+        - protocol: TCP
+          port: 4982
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: gemini-web-runtime-reverse-fqdn-egress
+  namespace: gemini-runtime
+spec:
+  description: Exact reverse-only FQDN allowlist. Requires Cilium DNS proxy enforcement.
+  endpointSelector:
+    matchLabels:
+      k8s:app.kubernetes.io/name: gemini-web-runtime
+      k8s:app.kubernetes.io/component: runtime
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchName: gemini.google.com
+              - matchName: accounts.google.com
+              - matchName: content-push.googleapis.com
+              - matchName: lh3.googleusercontent.com
+              - matchName: work.fife.usercontent.google.com
+    - toFQDNs:
+        - matchName: gemini.google.com
+        - matchName: accounts.google.com
+        - matchName: content-push.googleapis.com
+        - matchName: lh3.googleusercontent.com
+        - matchName: work.fife.usercontent.google.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

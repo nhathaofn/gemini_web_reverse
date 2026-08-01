@@ -1,0 +1,12 @@
+# Local runtime configuration and credentials must not enter version control.
+.env
+.env.*
+*.local.json
+*.secret
+*.secrets
+credentials*.json
+
+# Local Go build and test output.
+runtime
+runtime.exe
+coverage.out

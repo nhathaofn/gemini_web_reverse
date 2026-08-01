@@ -1,0 +1,25 @@
+{
+  "runtime": {
+    "engine": "gemini_web_reverse",
+    "environment": "production",
+    "instance_id": "gwr-01"
+  },
+  "server": {
+    "host": "0.0.0.0",
+    "port": 4982
+  },
+  "auth": {
+    "inference_token_file": "/run/secrets/runtime-inference-token",
+    "admin_token_file": "/run/secrets/runtime-admin-token",
+    "allow_unauthenticated_loopback": false
+  },
+  "accounts": [
+    {
+      "id": "primary",
+      "enabled": true,
+      "credential_file": "/run/secrets/gemini-primary.json",
+      "auth_user": "0",
+      "max_concurrency": 1
+    }
+  ]
+}

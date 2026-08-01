@@ -1,0 +1,49 @@
+# Third-Party Notices
+
+Gemini Web Runtime includes selective safety rewrites and one direct algorithm
+port informed by the following reference repositories, which are retained under
+`references/` for source review only. They are not Go module dependencies and
+their public APIs, README claims, credential acquisition flows, browser
+behavior, provider abstractions, compatibility adapters, and fallback behavior
+are not part of this runtime.
+
+## gemini-web-to-api
+
+Source: `references/gemini-web-to-api`
+
+Used as direct-code evidence for selected Gemini Web request/session/upload/
+response concepts, the SAPISIDHASH algorithm, and container baseline concepts.
+The implementation in this repository is constrained or safety-rewritten as
+recorded in `docs/SOURCE-INHERITANCE.md`.
+
+Copyright (c) 2025 Nguyễn Tuấn Thành
+
+## gemini-web2api
+
+Source: `references/gemini-web2api`
+
+Used as direct-code evidence for selected Gemini Web request/stream framing and
+tool-history concepts. The implementation in this repository is constrained or
+safety-rewritten as recorded in `docs/SOURCE-INHERITANCE.md`.
+
+Copyright (c) 2026
+
+## MIT License Notice
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of the above software and associated documentation files (the "Software"), to
+deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
+sell copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

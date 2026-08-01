@@ -1,0 +1,80 @@
+name: gemini-web-runtime
+
+services:
+  gemini-web-runtime:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: gemini-web-runtime:local
+    command: ["-config", "/etc/gwr/runtime.json"]
+    user: "10001:10001"
+    read_only: true
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 20s
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    tmpfs:
+      - /tmp:uid=10001,gid=10001,mode=1770
+    volumes:
+      - type: bind
+        source: ./deploy/docker/runtime.json
+        target: /etc/gwr/runtime.json
+        read_only: true
+    secrets:
+      - source: runtime-inference-token
+        target: runtime-inference-token
+        uid: "10001"
+        gid: "10001"
+        mode: 0440
+      - source: runtime-admin-token
+        target: runtime-admin-token
+        uid: "10001"
+        gid: "10001"
+        mode: 0440
+      - source: gemini-primary-credential
+        target: gemini-primary.json
+        uid: "10001"
+        gid: "10001"
+        mode: 0440
+    environment:
+      GOTRACEBACK: "none"
+    expose:
+      - "4982"
+    networks:
+      - runtime-private
+      - controlled-egress
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://127.0.0.1:4982/internal/v1/health/live"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 512M
+          pids: 128
+        reservations:
+          cpus: "0.25"
+          memory: 256M
+
+networks:
+  runtime-private:
+    name: gwr-runtime-private
+    internal: true
+  controlled-egress:
+    name: gwr-controlled-egress
+    external: true
+
+secrets:
+  runtime-inference-token:
+    file: ${GWR_INFERENCE_TOKEN_FILE:?set GWR_INFERENCE_TOKEN_FILE to an operator-managed secret file}
+  runtime-admin-token:
+    file: ${GWR_ADMIN_TOKEN_FILE:?set GWR_ADMIN_TOKEN_FILE to an operator-managed secret file}
+  gemini-primary-credential:
+    file: ${GWR_PRIMARY_CREDENTIAL_FILE:?set GWR_PRIMARY_CREDENTIAL_FILE to an operator-managed secret file}
