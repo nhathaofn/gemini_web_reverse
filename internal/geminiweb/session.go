@@ -101,3 +101,7 @@ func (s *SessionStore) Snapshot() (*SessionSnapshot, bool) {
 func (s *SessionStore) Publish(snapshot *SessionSnapshot) {
 	s.snapshot.Store(snapshot)
 }
+
+func (s *SessionStore) Clear() {
+	s.snapshot.Store(nil)
+}

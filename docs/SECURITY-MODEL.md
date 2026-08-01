@@ -21,9 +21,10 @@ internal API receives only canonical DTOs and runtime.Service.
 
 ## Credentials and sessions
 
-Gemini Web credential material is operator-provisioned only. It is loaded from
-account-owned files into immutable snapshots. The runtime never obtains it from
-a user, browser, canonical request, query string, or API body. Snapshot values
+Normal Gemini Web credential material is operator-provisioned only. It is loaded
+from account-owned files into immutable snapshots. The explicitly enabled local
+temporary-client exception is described below; no other user, browser,
+canonical-request, query-string, or API-body path is accepted. Snapshot values
 are private to internal/geminiweb; they do not serialize to canonical DTOs,
 errors, logs, metrics, traces, fixtures, or source control.
 
@@ -31,6 +32,14 @@ Credential reload publishes a replacement snapshot atomically. Existing work
 continues with the snapshot it already holds, and future work sees the new
 snapshot. In-memory supporting-cookie rotation remains account-local and never
 writes the operator's source file.
+
+An explicitly enabled loopback temporary-client mode is the sole user-input
+exception for local testing. Its admin-authenticated handoff accepts a raw
+cookie only for the configured temporary account, publishes an in-memory
+snapshot with a bounded TTL, and never adds the value to a canonical DTO,
+response, log, metric, trace, query string, or file. Clearing the handoff
+reloads the configured source file or clears the snapshot when no source file
+exists. This mode is disabled by default and requires a loopback server.
 
 The internal listener uses separate inference and administrator bearer tokens.
 Only one-way token digests are retained by the authorization boundary and

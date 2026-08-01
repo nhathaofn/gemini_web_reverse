@@ -4,12 +4,12 @@
 
 Status: in_progress
 
-Repository-local verification completed on 2026-07-31: both repository scanner
-scripts through the installed Git Bash, formatting, vet, focused
-internal/contract/integration/security/reverse-only suites, the full suite,
-`go build ./...`, Compose configuration, Kustomize rendering, and
-`git diff --check` passed. The verification root is commit
-`8c4fe92c0b2eae16be9cf79fcda7f49841d0bc7d`.
+The recovery checkout on 2026-08-01 restored the previously missing
+`internal/runtime/**` and `cmd/runtime/**` production paths, anchored the
+binary ignore rules, and restored `.gitmodules` for both pinned references.
+The current working-tree verification passes the scanner scripts, focused and
+full Go suites, vet, builds, and static deployment checks. These are
+working-tree results, not a commit claim.
 
 F-003 is resolved under owner-approved `APPROVED_WITH_CONSTRAINTS` CP-002/
 PP-001. The reviewed evidence still proves no private response-ID or

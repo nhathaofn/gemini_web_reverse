@@ -225,6 +225,8 @@ func New(cfg config.Config, logger *log.Logger) (*Module, error) {
 		AllowCrossAccountRetryBeforeStream: cfg.Routing.AllowCrossAccountRetryBeforeStream,
 		Logger:                             safeLogger,
 		Metrics:                            metrics,
+		TemporaryCredentialAccount:         temporaryCredentialAccount(cfg),
+		TemporaryCredentialTTL:             temporaryCredentialTTL(cfg),
 	})
 	if err != nil {
 		return nil, err
@@ -397,9 +399,26 @@ func (m *Module) ProbeCapabilities(ctx context.Context, accountID, modelID strin
 // Close stops all account session refresh loops. It is safe to call more than
 // once because each SessionManager owns an idempotent close operation.
 func (m *Module) Close() {
+	if m.runtimeService != nil {
+		m.runtimeService.Close()
+	}
 	for _, accountID := range m.configuredAccountIDs() {
 		m.sessions[accountID].Close()
 	}
+}
+
+func temporaryCredentialAccount(cfg config.Config) string {
+	if !cfg.TemporaryClient.Enabled {
+		return ""
+	}
+	return cfg.TemporaryClient.AccountID
+}
+
+func temporaryCredentialTTL(cfg config.Config) time.Duration {
+	if !cfg.TemporaryClient.Enabled {
+		return 0
+	}
+	return time.Duration(cfg.TemporaryClient.TTLSeconds) * time.Second
 }
 
 func (m *Module) loadCredential(accountID string) (*geminiweb.CredentialSnapshot, error) {

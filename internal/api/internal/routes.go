@@ -133,6 +133,16 @@ func (r *Routes) ServeHTTP(writer http.ResponseWriter, request *http.Request) {
 			return
 		}
 		r.reloadAccountCredentials(writer, request)
+	case canonicalAdminTemporaryCredentialAccountID(request.URL.Path) != "":
+		switch request.Method {
+		case http.MethodPost:
+			r.setTemporaryCredential(writer, request)
+		case http.MethodDelete:
+			r.clearTemporaryCredential(writer, request)
+		default:
+			writer.Header().Set("Allow", "POST, DELETE")
+			writeRuntimeError(writer, http.StatusMethodNotAllowed, newAPIError(domain.ErrorInvalidRequest, ""))
+		}
 	case canonicalCancelRequestID(request.URL.Path) != "":
 		if request.Method != http.MethodPost {
 			writer.Header().Set("Allow", http.MethodPost)

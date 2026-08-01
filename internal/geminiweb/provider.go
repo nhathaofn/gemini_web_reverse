@@ -221,3 +221,43 @@ func (p *GeminiWebReverseProvider) ReloadCredentials(ctx context.Context) error 
 	}
 	return p.session.Refresh(providerContext(ctx))
 }
+
+// SetTemporaryCredential replaces the account snapshot only in memory, then
+// refreshes the same reverse session/provider path. A failed bootstrap rolls
+// back the previous opaque snapshot and session state.
+func (p *GeminiWebReverseProvider) SetTemporaryCredential(ctx context.Context, data []byte) error {
+	if p == nil || p.client == nil || p.session == nil {
+		return &SessionError{Code: domain.ErrorAccountUnavailable}
+	}
+	previous, err := p.client.PublishTemporaryCredential(data)
+	if err != nil {
+		return err
+	}
+	if err := p.session.Refresh(providerContext(ctx)); err != nil {
+		p.client.RestoreCredential(previous)
+		if previous == nil {
+			p.session.Clear()
+		} else {
+			_ = p.session.Refresh(providerContext(ctx))
+		}
+		return err
+	}
+	return nil
+}
+
+// ClearTemporaryCredential restores the configured file-backed snapshot. If
+// the account has no usable source file, it clears the in-memory snapshot.
+func (p *GeminiWebReverseProvider) ClearTemporaryCredential(ctx context.Context) error {
+	if p == nil || p.client == nil || p.session == nil {
+		return &SessionError{Code: domain.ErrorAccountUnavailable}
+	}
+	if _, err := p.client.ReloadCredentials(); err != nil {
+		p.client.ClearCredential()
+		p.session.Clear()
+		// A dedicated temporary account may intentionally have only a
+		// placeholder source path. Clearing the in-memory overlay is still a
+		// successful operation when no file-backed snapshot can be restored.
+		return nil
+	}
+	return p.session.Refresh(providerContext(ctx))
+}

@@ -78,6 +78,17 @@ func (c Config) Validate() error {
 	if c.Auth.AllowUnauthenticatedLoopback && (c.Runtime.Environment != "development" || !isLoopbackServerHost(c.Server.Host)) {
 		return &ValidationError{Code: ErrInvalidConfig, Key: "auth.allow_unauthenticated_loopback"}
 	}
+	if c.TemporaryClient.Enabled {
+		if !isLoopbackServerHost(c.Server.Host) {
+			return &ValidationError{Code: ErrInvalidConfig, Key: "temporary_client.server_host"}
+		}
+		if strings.TrimSpace(c.TemporaryClient.AccountID) == "" {
+			return &ValidationError{Code: ErrInvalidConfig, Key: "temporary_client.account_id"}
+		}
+		if c.TemporaryClient.TTLSeconds <= 0 {
+			return &ValidationError{Code: ErrInvalidConfig, Key: "temporary_client.ttl_seconds"}
+		}
+	}
 	if c.Streaming.HeartbeatInterval < 0 {
 		return &ValidationError{Code: ErrInvalidConfig, Key: "streaming.heartbeat_interval"}
 	}
@@ -175,6 +186,18 @@ func (c Config) Validate() error {
 			if err != nil || parsed.Host == "" || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Fragment != "" {
 				return &ValidationError{Code: ErrInvalidAccount, Key: "accounts.proxy"}
 			}
+		}
+	}
+	if c.TemporaryClient.Enabled {
+		found := false
+		for _, account := range c.Accounts {
+			if account.Enabled && strings.TrimSpace(account.ID) == strings.TrimSpace(c.TemporaryClient.AccountID) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return &ValidationError{Code: ErrInvalidAccount, Key: "temporary_client.account_id"}
 		}
 	}
 	return nil

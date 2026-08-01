@@ -33,3 +33,9 @@ release record.
 | `PHASE-12-SOURCE-INHERITANCE-AUDIT.md` | Direct-code/license/attribution audit for both reference repositories |
 | `PHASE-12-REVERSE-ONLY-AUDIT.md` | Final static reverse-only checklist and explicit external-evidence limitations |
 | `CONTRACT-CHANGE-PROPOSALS.md` | Proposals only; no unilateral contract changes |
+| `RECOVERY-IMPLEMENTATION-AND-BACKEND-INTEGRATION-PLAN.md` | Sequential checkout recovery, Phase 2-12 completion, backend integration, stability, and release gates |
+| `RECOVERY-G01-ENTRY-CHECK.md` | Source-control recovery and reference reproducibility evidence |
+| `PHASE-5-6-9-RUNTIME-RECOVERY-ENTRY-CHECK.md` | Recovered runtime orchestration and command entry evidence |
+| `RECOVERY-INTEGRATION-AUDIT.md` | Code-reading audit of route-to-runtime-to-reverse-provider wiring |
+| `TEMP-CLIENT-ENTRY-CHECK.md` | Temporary canonical-runtime client scope and verification evidence |
+| `TEMPORARY-CREDENTIAL-HANDOFF-ENTRY-CHECK.md` | Approved transient cookie handoff scope, ownership, and verification plan |

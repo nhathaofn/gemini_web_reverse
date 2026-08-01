@@ -113,6 +113,10 @@ func NewSessionManager(client *Client, config SessionManagerConfig) (*SessionMan
 
 func (m *SessionManager) Snapshot() (*SessionSnapshot, bool) { return m.store.Snapshot() }
 
+// Clear removes only the current in-memory session snapshot. The refresh loop
+// remains reusable for a later temporary handoff.
+func (m *SessionManager) Clear() { m.store.Clear() }
+
 func (m *SessionManager) RefreshDue(now time.Time) bool {
 	snapshot, found := m.store.Snapshot()
 	if !found {

@@ -19,7 +19,7 @@ validate file-path syntax.
 | No official API host | pass | CI-equivalent forbidden-host scan and `tests/reverse_only` passed. |
 | No browser automation | pass | Dependency scan passed; no browser/automation import was found in production source. |
 | No multi-provider abstraction or provider configuration | pass | `runtime.Service` stores only `map[string]*geminiweb.GeminiWebReverseProvider`; config rejects `provider`; static source audit found no provider factory/registry/interface. |
-| No cookie or credential in inference DTO | pass | Canonical contract/domain regression suite passed; credential source remains the operator file store. |
+| No cookie or credential in inference DTO | pass | Canonical contract/domain regression suite passed; the explicitly enabled temporary handoff is isolated to the admin route and remains outside the inference DTO. |
 | No simulated streaming | pass | `GeminiWebReverseProvider.Stream` directly consumes the reverse response body and never calls non-stream `Generate`; stream/runtime regressions passed. |
 | No default upstream model or hardcoded build label | pass | Dynamic model/profile regression suite passed; runtime/model source audit remains account-scoped and profile-owned. |
 | No silent fallback | pass | Runtime errors map to canonical failure; concrete same-account recovery does not select another engine/provider; reverse-only/runtime regressions passed. |
@@ -36,3 +36,7 @@ vulnerability scan, a built image digest, or an operator-owned Gemini Web
 smoke. `trivy` and `syft` are unavailable in this environment; no Docker image
 build or deployment was performed. Those facts keep the deployment/release
 work implemented_unverified rather than claiming a production release.
+
+The 2026-08-01 recovery code-reading audit is recorded in
+`RECOVERY-INTEGRATION-AUDIT.md`; it confirms the restored runtime/command path
+remains the same single concrete reverse provider path.

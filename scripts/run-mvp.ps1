@@ -5,6 +5,7 @@ param(
     [string]$ModelID = "",
     [string]$Prompt = "Reply with the word OK.",
     [string]$AuthUser = "0",
+    [int]$Port = 4982,
     [switch]$Generate,
     [switch]$KeepRunning
 )
@@ -29,13 +30,16 @@ $CredentialFile = [IO.Path]::GetFullPath($CredentialFile)
 if ($AuthUser -notmatch "^\d+$") {
     throw "AuthUser must contain decimal digits only."
 }
+if ($Port -le 0 -or $Port -gt 65535) {
+    throw "Port must be between 1 and 65535."
+}
 
 $secretRoot = Join-Path $RuntimeRoot "secrets"
 $inferenceTokenPath = Join-Path $secretRoot "runtime-inference-token"
 $adminTokenPath = Join-Path $secretRoot "runtime-admin-token"
 $configPath = Join-Path $RuntimeRoot "runtime-local.json"
 $binaryPath = Join-Path $RuntimeRoot "gemini-web-runtime.exe"
-$baseURL = "http://127.0.0.1:4982"
+$baseURL = "http://127.0.0.1:$Port"
 $runtimeProcess = $null
 
 function Write-Utf8NoBom {
@@ -123,7 +127,7 @@ try {
         }
         server = [ordered]@{
             host = "127.0.0.1"
-            port = 4982
+            port = $Port
         }
         auth = [ordered]@{
             inference_token_file         = $inferenceTokenPath
@@ -137,8 +141,20 @@ try {
                 credential_file = $CredentialFile
                 auth_user       = $AuthUser
                 max_concurrency = 1
+            },
+            [ordered]@{
+                id              = "temp-client"
+                enabled         = $true
+                credential_file = (Join-Path $secretRoot "temporary-client-placeholder.json")
+                auth_user       = "0"
+                max_concurrency = 1
             }
         )
+        temporary_client = [ordered]@{
+            enabled    = $true
+            account_id = "temp-client"
+            ttl_seconds = 1800
+        }
     }
     Write-Utf8NoBom -Path $configPath -Content ($config | ConvertTo-Json -Depth 10)
 
@@ -151,8 +167,18 @@ try {
     Assert-CommandSucceeded -Description "go test ./..."
 
     Write-Host "Building runtime binary..."
-    & go build -o $binaryPath ./cmd/runtime
-    Assert-CommandSucceeded -Description "go build ./cmd/runtime"
+    $buildExitCode = 0
+    Push-Location -LiteralPath $repoRoot
+    try {
+        & go build -o $binaryPath ./cmd/runtime
+        $buildExitCode = $LASTEXITCODE
+    }
+    finally {
+        Pop-Location
+    }
+    if ($buildExitCode -ne 0) {
+        throw "go build ./cmd/runtime failed with exit code $buildExitCode."
+    }
 
     Write-Host "Starting Gemini Web Runtime on $baseURL ..."
     $runtimeProcess = Start-Process `

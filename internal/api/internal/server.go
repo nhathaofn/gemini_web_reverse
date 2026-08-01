@@ -222,6 +222,8 @@ func canonicalRouteLogLabel(path string) string {
 		return "admin_refresh"
 	case canonicalAdminReloadAccountID(path) != "":
 		return "admin_reload"
+	case canonicalAdminTemporaryCredentialAccountID(path) != "":
+		return "admin_temporary_credential"
 	default:
 		return "unknown"
 	}

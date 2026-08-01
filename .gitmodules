@@ -1,0 +1,7 @@
+[submodule "references/gemini-web-to-api"]
+	path = references/gemini-web-to-api
+	url = https://github.com/ntthanh2603/gemini-web-to-api.git
+
+[submodule "references/gemini-web2api"]
+	path = references/gemini-web2api
+	url = https://github.com/Sophomoresty/gemini-web2api.git

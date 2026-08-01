@@ -29,6 +29,14 @@ Web account credentials. Both are loaded from files and stored only as one-way
 digests in process memory. Send the appropriate token only in the
 Authorization: Bearer header; query-string token parameters are rejected.
 
+For local temporary-client testing, enable `temporary_client` with a dedicated
+configured account ID and loopback server. The client sends its cookie only to
+the admin-authenticated `/internal/v1/admin/accounts/{id}/temporary-credential`
+handoff. The runtime keeps the parsed credential in memory for the configured
+TTL, never persists or echoes it, and uses the existing reverse provider path.
+Use `DELETE` on the same route to clear it and restore the source file when
+available. Do not enable this mode on a non-loopback listener.
+
 Unauthenticated access is permitted only when all three conditions hold: the
 environment is exactly development, the listener is a literal loopback IP
 address, and auth.allow_unauthenticated_loopback is explicitly enabled. It is

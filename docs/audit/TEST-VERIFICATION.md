@@ -1,8 +1,8 @@
 # Test Verification
 
-All records below are current, executed 2026-07-31 results. Tests use only
-sanitized fixtures and local test transport seams; none made a live
-credential-backed upstream request.
+The retained 2026-07-31 records below are historical. The recovery checkout
+was reverified on 2026-08-01 with only sanitized fixtures and local test
+transport seams; no live credential-backed upstream request was made.
 
 | Group | Command | Result | Verified scope |
 |---|---|---|---|
@@ -44,9 +44,15 @@ historical rows above. The current working-tree commands all exited `0`:
 | Full suite | `go test ./... -count=1` | PASS | all packages. |
 | Binary compile | `go build ./...` | PASS | `cmd/runtime` and all packages; Go `1.26.5`, `windows/amd64`. |
 
-New assertion locations: `internal/domain/optional_fields_test.go:9-124`,
-`internal/runtime/generate_test.go:50-94`,
-`internal/runtime/stream_test.go:13-52`,
-`internal/geminiweb/stream_state_test.go:42-76`, and
-`tests/contract/schema_test.go:164-190`. No test was removed, weakened, or
-skipped.
+Historical assertion locations are retained above. Recovery tests are in
+`internal/runtime/service_test.go` and `internal/runtime/cancel_test.go`; no
+test was removed, weakened, or skipped.
+
+## 2026-08-01 recovery continuation
+
+The current working tree reran the complete Phase 12 local matrix after
+restoring the ignored production paths. Forbidden dependency/host scans,
+owned-file `gofmt`, `go vet ./...`, all focused suites, `go test ./...`,
+`go build ./cmd/runtime`, `go build ./...`, Compose config with non-secret
+operator path placeholders, Kustomize rendering, and `git diff --check` all
+passed. No commit, image build, deployment, or credential-backed live smoke was performed.

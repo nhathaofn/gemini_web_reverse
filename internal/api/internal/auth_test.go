@@ -34,6 +34,7 @@ func TestAuthorizerSeparatesInferenceAndAdminTokens(t *testing.T) {
 		{name: "inference permits generate", path: canonicalGeneratePath, token: "inference-token", want: http.StatusNoContent},
 		{name: "admin rejected for generate", path: canonicalGeneratePath, token: "admin-token", want: http.StatusUnauthorized},
 		{name: "admin permits refresh", path: canonicalAdminAccountPrefix + "primary" + canonicalAdminRefreshSuffix, token: "admin-token", want: http.StatusNoContent},
+		{name: "admin permits temporary credential handoff", path: canonicalAdminAccountPrefix + "temp-client" + canonicalAdminTemporaryCredentialSuffix, token: "admin-token", want: http.StatusNoContent},
 		{name: "inference rejected for refresh", path: canonicalAdminAccountPrefix + "primary" + canonicalAdminRefreshSuffix, token: "inference-token", want: http.StatusUnauthorized},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

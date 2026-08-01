@@ -47,6 +47,60 @@ type CredentialStore struct {
 	mu        sync.Mutex
 	snapshot  atomic.Pointer[CredentialSnapshot]
 	signature credentialFileSignature
+	temporary bool
+}
+
+// PublishTemporary publishes a parsed credential supplied by an explicitly
+// enabled local handoff. It never writes the source file and invalidates the
+// file signature so the in-memory overlay cannot be mistaken for file state.
+func (s *CredentialStore) PublishTemporary(data []byte) (*CredentialSnapshot, error) {
+	if s == nil {
+		return nil, &CredentialError{Code: CredentialMissingMaterial}
+	}
+	credential, err := ParseCredential(data)
+	if err != nil {
+		return nil, err
+	}
+	snapshot := &CredentialSnapshot{
+		credential: credential,
+		version:    credentialVersion(credential),
+		loadedAt:   s.now().UTC(),
+		sourceSize: int64(len(data)),
+		temporary:  true,
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	previous := s.snapshot.Load()
+	s.snapshot.Store(snapshot)
+	s.signature = credentialFileSignature{}
+	s.temporary = true
+	return previous, nil
+}
+
+// Restore publishes the previous opaque snapshot after a failed temporary
+// bootstrap. It does not expose or mutate credential fields.
+func (s *CredentialStore) Restore(snapshot *CredentialSnapshot) {
+	if s == nil {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.snapshot.Store(snapshot)
+	s.signature = credentialFileSignature{}
+	s.temporary = snapshot != nil && snapshot.temporary
+}
+
+// Clear removes the in-memory credential snapshot. The operator source file
+// is untouched and can be loaded explicitly by ReloadCredentials.
+func (s *CredentialStore) Clear() {
+	if s == nil {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.snapshot.Store(nil)
+	s.signature = credentialFileSignature{}
+	s.temporary = false
 }
 
 type credentialFileSignature struct {
@@ -91,6 +145,9 @@ func (s *CredentialStore) Load() (*CredentialSnapshot, error) {
 func (s *CredentialStore) ReloadIfChanged() (*CredentialSnapshot, bool, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.temporary {
+		return s.snapshot.Load(), false, nil
+	}
 
 	info, err := os.Stat(s.path)
 	if err != nil {
@@ -201,6 +258,7 @@ func (s *CredentialStore) loadLockedWithInfo(info os.FileInfo) (*CredentialSnaps
 	}
 	s.snapshot.Store(snapshot)
 	s.signature = signatureFor(afterReadInfo)
+	s.temporary = false
 	return snapshot, nil
 }
 

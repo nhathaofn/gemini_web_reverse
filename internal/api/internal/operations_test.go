@@ -73,6 +73,7 @@ func TestOperationalRoutesUseOnlyExactMethodsAndInternalPaths(t *testing.T) {
 	}{
 		{method: http.MethodPost, path: canonicalModelsPath, want: http.StatusMethodNotAllowed},
 		{method: http.MethodGet, path: canonicalAdminAccountPrefix + "primary" + canonicalAdminRefreshSuffix, want: http.StatusMethodNotAllowed},
+		{method: http.MethodGet, path: canonicalAdminAccountPrefix + "temp-client" + canonicalAdminTemporaryCredentialSuffix, want: http.StatusMethodNotAllowed},
 		{method: http.MethodGet, path: "/v1/models", want: http.StatusNotFound},
 		{method: http.MethodGet, path: canonicalAdminAccountPrefix + "primary/other" + canonicalAdminRefreshSuffix, want: http.StatusNotFound},
 	} {

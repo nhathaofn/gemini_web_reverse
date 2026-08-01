@@ -94,6 +94,29 @@ func (c *Client) ReloadCredentialsIfChanged() (*CredentialSnapshot, bool, error)
 	return c.credentialStore.ReloadIfChanged()
 }
 
+// PublishTemporaryCredential installs an opaque in-memory credential overlay.
+// The raw bytes are parsed only by geminiweb and never written to disk.
+func (c *Client) PublishTemporaryCredential(data []byte) (*CredentialSnapshot, error) {
+	if c == nil || c.credentialStore == nil {
+		return nil, &CredentialError{Code: CredentialMissingMaterial}
+	}
+	return c.credentialStore.PublishTemporary(data)
+}
+
+func (c *Client) RestoreCredential(snapshot *CredentialSnapshot) {
+	if c == nil || c.credentialStore == nil {
+		return
+	}
+	c.credentialStore.Restore(snapshot)
+}
+
+func (c *Client) ClearCredential() {
+	if c == nil || c.credentialStore == nil {
+		return
+	}
+	c.credentialStore.Clear()
+}
+
 // RotateCredentials invokes the fixed Gemini Web supporting rotation endpoint
 // when the current credential includes a rotatable 1PSID. A received update is
 // held only in the in-memory snapshot; it is never written to disk or logs.

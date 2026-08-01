@@ -184,3 +184,31 @@ false continuation state, and conceal a protocol change. The owner has now
 approved the no-invention contract clarification as
 `APPROVED_WITH_CONSTRAINTS`; the implementation and required regression tests
 passed, so F-003 is `RESOLVED` under this no-invention contract.
+
+## Temporary client credential handoff
+
+### Owner approval
+
+The owner approved a temporary local testing flow in which the client provides
+Gemini cookie material through a dedicated admin-authenticated handoff. This
+does not add cookie, credential, or session fields to `domain.GenerateRequest`.
+
+### Approved boundary
+
+- feature is disabled by default and requires `temporary_client.enabled` plus
+  a configured dedicated account and loopback listener;
+- `POST /internal/v1/admin/accounts/{id}/temporary-credential` accepts the
+  temporary credential body and is protected by the admin service token;
+- only `internal/geminiweb` parses and materializes the credential;
+- runtime publishes an in-memory account snapshot with a bounded TTL and uses
+  the existing `GeminiWebReverseProvider` for bootstrap, models, generate, and
+  stream;
+- `DELETE` clears the overlay and restores the configured source file when
+  available; no cookie value is persisted, echoed, logged, metered, traced, or
+  placed in a query string;
+- no new provider, official API, browser automation, or fallback path is
+  introduced.
+
+This approved exception supersedes the earlier operator-only handoff wording
+for the explicitly enabled local temporary-client feature. The normal backend
+inference contract remains credential-free.

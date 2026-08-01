@@ -125,6 +125,36 @@ func TestCredentialStoreReloadsAtomicallyAndRetainsOldSnapshotOnFailure(t *testi
 	}
 }
 
+func TestCredentialStoreTemporaryPublishIsInMemoryOnly(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "not-created.json")
+	store, err := NewCredentialStore(path, CredentialStoreOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	previous, err := store.PublishTemporary([]byte(`{"cookie":"SID=temporary"}`))
+	if err != nil {
+		t.Fatalf("PublishTemporary() error = %v", err)
+	}
+	if previous != nil {
+		t.Fatal("PublishTemporary() previous snapshot = non-nil, want nil")
+	}
+	snapshot, ok := store.Snapshot()
+	if !ok || snapshot.Version() == "" {
+		t.Fatal("temporary snapshot was not published")
+	}
+	current, changed, err := store.ReloadIfChanged()
+	if err != nil || changed || current != snapshot {
+		t.Fatalf("ReloadIfChanged() changed temporary snapshot: current=%p changed=%v err=%v", current, changed, err)
+	}
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Fatalf("temporary publish touched source path: stat error = %v", err)
+	}
+	store.Clear()
+	if _, ok := store.Snapshot(); ok {
+		t.Fatal("Clear() retained temporary snapshot")
+	}
+}
+
 func TestCredentialStorePermissionPolicy(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("Windows does not expose POSIX secret modes through os.FileMode")

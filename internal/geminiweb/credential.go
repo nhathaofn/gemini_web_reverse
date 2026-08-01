@@ -64,6 +64,7 @@ type CredentialSnapshot struct {
 	loadedAt      time.Time
 	sourceModTime time.Time
 	sourceSize    int64
+	temporary     bool
 }
 
 func (s CredentialSnapshot) credentialValue() Credential { return s.credential }

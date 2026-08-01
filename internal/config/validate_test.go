@@ -261,3 +261,27 @@ func TestValidateAllowsUnauthenticatedModeOnlyForExplicitDevelopmentLoopback(t *
 		})
 	}
 }
+
+func TestValidateTemporaryClientRequiresEnabledConfiguredLoopbackAccount(t *testing.T) {
+	cfg := Default()
+	cfg.TemporaryClient.Enabled = true
+	cfg.Accounts = []AccountConfig{{ID: "temp-client", Enabled: true, CredentialFile: "/run/secrets/temp-placeholder.json"}}
+	if err := cfg.Validate(); err != nil {
+		t.Fatalf("enabled temporary client configuration rejected: %v", err)
+	}
+
+	cfg.Server.Host = "0.0.0.0"
+	err := cfg.Validate()
+	var validationErr *ValidationError
+	if !errors.As(err, &validationErr) || validationErr.Key != "temporary_client.server_host" {
+		t.Fatalf("wildcard temporary client validation = %v, want loopback rejection", err)
+	}
+
+	cfg = Default()
+	cfg.TemporaryClient.Enabled = true
+	cfg.Accounts = []AccountConfig{{ID: "primary", Enabled: true, CredentialFile: "/run/secrets/primary.json"}}
+	err = cfg.Validate()
+	if !errors.As(err, &validationErr) || validationErr.Key != "temporary_client.account_id" {
+		t.Fatalf("unregistered temporary account validation = %v", err)
+	}
+}

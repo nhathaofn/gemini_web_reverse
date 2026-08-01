@@ -11,15 +11,16 @@ import (
 )
 
 const (
-	canonicalModelsPath          = "/internal/v1/models"
-	canonicalAccountsPath        = "/internal/v1/accounts"
-	canonicalHealthLivePath      = "/internal/v1/health/live"
-	canonicalHealthReadyPath     = "/internal/v1/health/ready"
-	canonicalHealthProvidersPath = "/internal/v1/health/providers"
-	canonicalAdminAccountPrefix  = "/internal/v1/admin/accounts/"
-	canonicalAdminRefreshSuffix  = "/refresh"
-	canonicalAdminReloadSuffix   = "/reload-credentials"
-	internalServiceBearerRealm   = "gemini-web-runtime"
+	canonicalModelsPath                     = "/internal/v1/models"
+	canonicalAccountsPath                   = "/internal/v1/accounts"
+	canonicalHealthLivePath                 = "/internal/v1/health/live"
+	canonicalHealthReadyPath                = "/internal/v1/health/ready"
+	canonicalHealthProvidersPath            = "/internal/v1/health/providers"
+	canonicalAdminAccountPrefix             = "/internal/v1/admin/accounts/"
+	canonicalAdminRefreshSuffix             = "/refresh"
+	canonicalAdminReloadSuffix              = "/reload-credentials"
+	canonicalAdminTemporaryCredentialSuffix = "/temporary-credential"
+	internalServiceBearerRealm              = "gemini-web-runtime"
 )
 
 type authScope uint8
@@ -126,11 +127,15 @@ func canonicalRouteAuthScope(path string) authScope {
 		path == canonicalHealthReadyPath,
 		path == canonicalHealthProvidersPath:
 		return authScopeInference
-	case canonicalAdminRefreshAccountID(path) != "", canonicalAdminReloadAccountID(path) != "":
+	case canonicalAdminRefreshAccountID(path) != "", canonicalAdminReloadAccountID(path) != "", canonicalAdminTemporaryCredentialAccountID(path) != "":
 		return authScopeAdmin
 	default:
 		return authScopeNone
 	}
+}
+
+func canonicalAdminTemporaryCredentialAccountID(path string) string {
+	return canonicalAdminAccountID(path, canonicalAdminTemporaryCredentialSuffix)
 }
 
 func isCanonicalHealthPath(path string) bool {

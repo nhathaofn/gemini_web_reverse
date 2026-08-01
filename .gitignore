@@ -7,6 +7,6 @@
 credentials*.json
 
 # Local Go build and test output.
-runtime
-runtime.exe
+/runtime
+/runtime.exe
 coverage.out

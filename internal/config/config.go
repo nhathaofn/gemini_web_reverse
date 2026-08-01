@@ -16,16 +16,17 @@ const (
 // configuration surface needed to validate the architecture without loading
 // credentials or creating a network client.
 type Config struct {
-	Runtime       RuntimeConfig       `json:"runtime"`
-	Server        ServerConfig        `json:"server,omitempty"`
-	Auth          AuthConfig          `json:"auth,omitempty"`
-	Reverse       ReverseConfig       `json:"reverse,omitempty"`
-	Accounts      []AccountConfig     `json:"accounts,omitempty"`
-	Routing       RoutingConfig       `json:"routing,omitempty"`
-	Streaming     StreamingConfig     `json:"streaming,omitempty"`
-	Uploads       UploadsConfig       `json:"uploads,omitempty"`
-	Tools         ToolsConfig         `json:"tools,omitempty"`
-	Observability ObservabilityConfig `json:"observability,omitempty"`
+	Runtime         RuntimeConfig         `json:"runtime"`
+	Server          ServerConfig          `json:"server,omitempty"`
+	Auth            AuthConfig            `json:"auth,omitempty"`
+	Reverse         ReverseConfig         `json:"reverse,omitempty"`
+	Accounts        []AccountConfig       `json:"accounts,omitempty"`
+	Routing         RoutingConfig         `json:"routing,omitempty"`
+	Streaming       StreamingConfig       `json:"streaming,omitempty"`
+	Uploads         UploadsConfig         `json:"uploads,omitempty"`
+	Tools           ToolsConfig           `json:"tools,omitempty"`
+	TemporaryClient TemporaryClientConfig `json:"temporary_client,omitempty"`
+	Observability   ObservabilityConfig   `json:"observability,omitempty"`
 }
 
 type RuntimeConfig struct {
@@ -101,6 +102,14 @@ type ToolsConfig struct {
 	MaxArgumentsDepth           int  `json:"max_arguments_depth,omitempty"`
 }
 
+// TemporaryClientConfig enables the explicitly local testing handoff. It is
+// disabled by default and never changes the canonical inference DTO.
+type TemporaryClientConfig struct {
+	Enabled    bool   `json:"enabled,omitempty"`
+	AccountID  string `json:"account_id,omitempty"`
+	TTLSeconds int    `json:"ttl_seconds,omitempty"`
+}
+
 type ObservabilityConfig struct {
 	LogLevel       string `json:"log_level,omitempty"`
 	MetricsEnabled bool   `json:"metrics_enabled,omitempty"`
@@ -157,6 +166,10 @@ func Default() Config {
 			MaxEnvelopeBytes:            128 * 1024,
 			MaxArgumentsBytes:           64 * 1024,
 			MaxArgumentsDepth:           16,
+		},
+		TemporaryClient: TemporaryClientConfig{
+			AccountID:  "temp-client",
+			TTLSeconds: 1800,
 		},
 		Observability: ObservabilityConfig{
 			LogLevel:       "info",
