@@ -719,7 +719,8 @@
             "minLength": 1
           },
           "response_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Optional verified upstream response identifier; omitted when unavailable."
           },
           "choice_id": {
             "type": "string"
@@ -1011,7 +1012,8 @@
             "$ref": "#/components/schemas/RuntimeError"
           },
           "finish_reason": {
-            "type": "string"
+            "type": "string",
+            "description": "Optional verified upstream terminal reason; omitted when unavailable. Terminality is determined by the event type."
           },
           "metadata": {
             "type": "object"

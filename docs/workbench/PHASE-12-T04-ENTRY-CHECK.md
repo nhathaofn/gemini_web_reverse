@@ -23,7 +23,8 @@ alternate path. It must distinguish static evidence from a live egress test.
 The repository reverse-only suite, contract suite, full `go test ./...`,
 `go vet ./...`, formatting check, and both CI forbidden scans passed. The
 deployment manifest and Compose/Kustomize rendering checks also passed. F-003
-is separately `BLOCKED_PENDING_DECISION` because no direct evidence proves the
-missing private response positions. The audit is static for backend/runtime
-egress: live Cilium enforcement and an operator-owned reverse smoke remain
-outside this workspace, so this task does not claim production verification.
+is resolved under the owner-approved optional/omit-only contract because no
+direct evidence proves the missing private response positions; no index or
+synthetic value was added. The audit is static for backend/runtime egress:
+live Cilium enforcement and an operator-owned reverse smoke remain outside
+this workspace, so this task does not claim production verification.

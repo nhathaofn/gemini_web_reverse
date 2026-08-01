@@ -5,6 +5,9 @@ package domain
 type ConversationState struct {
 	AccountID      string `json:"account_id"`
 	ConversationID string `json:"conversation_id"`
+	// ResponseID is emitted only when the active reverse decoder has verified
+	// an upstream response identifier. Empty means unavailable and is omitted;
+	// it must never be replaced with a runtime-generated identifier.
 	ResponseID     string `json:"response_id,omitempty"`
 	ChoiceID       string `json:"choice_id,omitempty"`
 	ModelID        string `json:"model_id,omitempty"`

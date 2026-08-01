@@ -105,6 +105,9 @@ func TestStreamDecoderRejectsMalformedFraming(t *testing.T) {
 	if !errors.As(err, &decodeErr) || decodeErr.Code != domain.ErrorUpstreamProtocolChanged {
 		t.Fatalf("error = %#v, want upstream_protocol_changed", err)
 	}
+	if state := decoder.State(); state.ResponseID != "" || state.FinishReason != "" {
+		t.Fatalf("protocol drift synthesized optional fields: %#v", state)
+	}
 }
 
 func streamRecord(t *testing.T, conversationID, choiceID, text string) string {

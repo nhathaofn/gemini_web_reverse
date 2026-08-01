@@ -21,9 +21,10 @@ Evidence: `internal/api/internal/routes.go:64-143`,
 ## Schema and semantic results
 
 Current resolution: F-002 is closed by early typed rejection of unsupported
-canonical options before account/model selection, while F-003 remains
-`BLOCKED_PENDING_DECISION` because no reviewed private response-ID or
-finish-reason position is available.
+canonical options before account/model selection. F-003 is resolved through
+the owner-approved no-invention clarification: `response_id` and
+`finish_reason` are optional and omitted when no verified upstream value is
+available. No private response position was added.
 
 | Requirement | Expected | Actual | Implementation evidence | Test evidence | Status | Severity |
 |---|---|---|---|---|---|---|
@@ -32,8 +33,8 @@ finish-reason position is available.
 | CP-001 tools | optional name/description/input schema only | present, strict runtime flow | `internal/domain/tool.go`; proposal CP-001 | domain/geminiweb/runtime/full suite pass | EXACT_MATCH | INFORMATIONAL |
 | Exact model | exact success or `model_not_available` | resolver does no substitution | `internal/models/resolver.go:145-180` | models/runtime/full suite pass | EXACT_MATCH | INFORMATIONAL |
 | Canonical options | accepted contract fields have one consistent selector/resolver/builder meaning | reverse-unsupported options fail typed before selection; policy selectors and exact model remain unchanged | `internal/runtime/generate.go`; `internal/runtime/stream.go`; `internal/geminiweb/request_builder.go`; `docs/audit/OPTION-SUPPORT-MATRIX.md` | focused runtime/builder/integration/full suites pass | VERIFIED (F-002 resolved) | HIGH |
-| Conversation state | account/conversation/response/choice model fields | only reviewed conversation/choice facts are populated; response ID awaits evidence | `internal/runtime/generate.go`; CP-002/PP-001 | decoder/runtime/full suite pass for supported fields | BLOCKED_PENDING_DECISION | HIGH |
-| Terminal finish reason | canonical completed event can carry upstream reason | no upstream finish-reason fact is fabricated | `internal/runtime/stream.go`; CP-002/PP-001 | decoder/runtime/full suite pass for supported fields | BLOCKED_PENDING_DECISION | HIGH |
+| Conversation state | account/conversation/response/choice model fields | only verified upstream response IDs are populated; unavailable response ID is omitted | `internal/domain/conversation.go:5-15`; `internal/runtime/generate.go:132-141`; `docs/workbench/CONTRACT-CHANGE-PROPOSALS.md:55-185` | `internal/domain/optional_fields_test.go:9-124`; `internal/runtime/generate_test.go:50-94`; full suite PASS | VERIFIED (F-003 resolved) | HIGH |
+| Terminal finish reason | canonical completed event can carry upstream reason | verified reason is optional; current stream fixture omits it and terminality remains event-type based | `internal/domain/event.go:20-38`; `internal/runtime/stream.go:180-184`; `docs/workbench/CONTRACT-CHANGE-PROPOSALS.md:113-145` | `internal/domain/optional_fields_test.go:9-124`; `internal/runtime/stream_test.go:13-52`; full suite PASS | VERIFIED (F-003 resolved) | HIGH |
 
 No unapproved route, DTO field, event type, error code, provider selector, public
 compatibility endpoint, or engine alternative was found.

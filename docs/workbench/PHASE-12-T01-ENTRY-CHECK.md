@@ -20,10 +20,11 @@ actual results. Do not call a live upstream or use credentials in this task.
 
 ## Execution result
 
-Both CI Bash scanner scripts were executed through installed Git Bash and
-passed. `gofmt -w`/`gofmt -l` (non-reference files), `go vet ./...`, focused
+Both CI Bash scanner scripts were executed through
+`C:\\Program Files\\Git\\bin\\bash.exe` and passed. `gofmt -w`/`gofmt -l`
+(non-reference files), `go vet ./...`, focused
 internal/contract/integration/security/reverse-only suites, and
 `go test ./... -count=1` passed. `go build ./...`, `kubectl kustomize
-deploy/kubernetes`, and `docker compose -f compose.yml config` passed as local
-checks. `git diff --check` was attempted and Git exited 1 because this workspace
-is not a repository; no substitute result is claimed.
+deploy/kubernetes`, `docker compose -f compose.yml config`, and
+`git diff --check` passed as local checks. The verification root is commit
+`8c4fe92c0b2eae16be9cf79fcda7f49841d0bc7d`.

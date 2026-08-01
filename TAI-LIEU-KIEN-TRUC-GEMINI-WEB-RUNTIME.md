@@ -816,7 +816,7 @@ event: conversation.updated
 data: {"sequence":5,"conversation":{...}}
 
 event: response.completed
-data: {"sequence":6,"finish_reason":"stop"}
+data: {"sequence":6}
 ```
 
 ### `API-006`

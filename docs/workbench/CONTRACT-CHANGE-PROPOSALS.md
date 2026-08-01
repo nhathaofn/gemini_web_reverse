@@ -54,8 +54,10 @@ and full suites passed.
 
 ## Proposal CP-002 / PP-001 - Evidence gate for response identifiers and terminal finish reason
 
-Status: `DRAFT — BLOCKED_PENDING_DECISION` (2026-07-31). This proposal does
-not approve an API, DTO, event, or protocol change.
+Status: `APPROVED_WITH_CONSTRAINTS` (2026-07-31, owner approval). The approved
+contract clarification is intentionally limited to optionality and absence;
+it does not add a protocol field, private index, route, event type, provider,
+or inference mechanism.
 
 ### Observed upstream evidence
 
@@ -97,9 +99,54 @@ private payload index could also corrupt sticky conversation continuations or
 misreport a terminal state. No caller-visible contract change is made by this
 proposal.
 
+### Backend impact and migration
+
+The current backend must tolerate the fields being omitted because both fields
+are optional in the locked schema. An omitted `response_id` means that no
+verified upstream continuation identifier is available for this response. An
+omitted `finish_reason` carries no terminal-reason assertion; terminality
+continues to come from the canonical `response.completed` or
+`response.failed` event type. Existing routes and request DTOs do not change.
+Backend callers must not require either field and must not substitute a local
+identifier or a guessed terminal reason during migration.
+
+### Approved contract wording
+
+The owner may approve the following clarification without adding a route,
+request field, provider selector, or inference mechanism:
+
+```text
+conversation.response_id: optional; absent when the active reverse profile
+  does not provide a reviewed upstream response identifier. It is never
+  replaced by request_id, conversation_id, event_id, timestamp, UUID, or a
+  tool-call identifier.
+event.finish_reason: optional; absent when the active reverse profile does not
+  provide a reviewed upstream terminal reason. It is never replaced by
+  "stop", "length", "cancelled", "error", or "unknown" based on EOF or
+  runtime control flow.
+Terminality is determined by the canonical event type, not by finish_reason.
+```
+
+The repository already represented both fields as optional string fields with
+`omitempty` serialization and no `required` entry. The implementation keeps
+that convention: absent values are omitted for both non-stream conversation
+state and streaming terminal events; `null`, an empty string, and the literal
+`"unknown"` are not introduced.
+
+### Test and implementation changes after approval
+
+The approved implementation adds contract assertions for both fields present,
+each field independently present, both absent, absent-field acceptance, wrong
+types, omit serialization, backend continuation handling, terminal-event
+handling, cancellation, and protocol drift. It does not add a named private
+protocol field because no fixture or direct source proves one. If future
+operator-authorized evidence proves either upstream value, that evidence must
+first receive a new versioned protocol profile and sanitized fixture review.
+The full regression gate is required before changing the F-003 status.
+
 ### Proposed behavior
 
-Until a decision is approved, retain the current fail-closed behavior:
+The approved fail-closed behavior is:
 
 - emit only response facts demonstrated by the active reviewed profile and
   sanitized fixtures;
@@ -108,15 +155,9 @@ Until a decision is approved, retain the current fail-closed behavior:
 - do not derive either value from request IDs, temporary IDs, timestamps,
   generated UUIDs, text markers, or a compatibility adapter.
 
-To unblock implementation, the owner must choose one of the following:
-
-1. provide a sanitized representative non-stream and stream fixture (or
-   direct reviewed source) that proves the exact response positions and their
-   semantics; then add named profile constants, decoder/state tests, and
-   continuation tests; or
-2. approve a contract clarification that explicitly defines these fields as
-   unavailable/unknown for the reviewed profile, with the exact canonical
-   behavior and compatibility wording recorded before any contract edit.
+Future protocol evidence may extend this behavior only through a named,
+fixture-backed profile change. It cannot be inferred from the current
+fixtures, references, EOF, request metadata, or compatibility adapters.
 
 ### Alternatives considered
 
@@ -130,7 +171,8 @@ To unblock implementation, the owner must choose one of the following:
 - **Claim a synthetic `stop` finish reason at EOF:** rejected because EOF only
   proves transport completion, not the upstream terminal semantic.
 - **Remove or rewrite the existing canonical fields immediately:** rejected
-  because the contract is locked and no approval has been granted.
+  because the approved change is limited to optional absence and does not
+  remove the canonical fields.
 
 ### Reason no private index was invented
 
@@ -138,6 +180,7 @@ GWR-ARCH-001 and the repository invariants require every private payload index
 to be named in `internal/geminiweb/protocol` and backed by a sanitized fixture
 or direct source. Neither evidence source establishes an upstream response-ID
 or finish-reason position. Inventing one would violate that rule, create a
-false continuation state, and conceal a protocol change. F-003 therefore
-remains `BLOCKED_PENDING_DECISION` without blocking the independent audit,
-test, build, and deployment work.
+false continuation state, and conceal a protocol change. The owner has now
+approved the no-invention contract clarification as
+`APPROVED_WITH_CONSTRAINTS`; the implementation and required regression tests
+passed, so F-003 is `RESOLVED` under this no-invention contract.

@@ -42,7 +42,7 @@ repository-local verification by the following actual 2026-07-31 execution.
 | `gofmt -w` then `gofmt -l` over non-reference Go files | pass | No file was reported after formatting. |
 | `./scripts/check-forbidden-deps.sh` | pass | Executed through installed Git Bash, using the repository script. |
 | `./scripts/check-forbidden-hosts.sh` | pass | Executed through installed Git Bash, using the repository script. |
-| `git diff --check` | blocked (not a Git worktree) | Exact command was attempted; Git exited 1 with “Not a git repository”. No substitute result is claimed. |
+| `git diff --check` | pass | The initialized repository has no whitespace errors; the current audit-document updates remain uncommitted. |
 | `go vet ./...` | pass | Entire Go module. |
 | `go test ./internal/... -count=1` | pass | Internal contract, runtime, provider, stream, auth, media, tool, and observability coverage. |
 | `go test ./tests/contract/... -count=1` | pass | Canonical contract and deployment contract coverage. |

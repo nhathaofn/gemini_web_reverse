@@ -31,6 +31,9 @@ func responseDecodeError(code domain.ErrorCode, reason string) error {
 // DecodedGenerateResponse is private-protocol output before canonical mapping.
 // It retains only sanitized text, continuation identifiers, and structured
 // generated-media metadata required by the later media and stream phases.
+// ResponseID and FinishReason intentionally remain empty unless a future
+// reviewed protocol profile proves their upstream source; this decoder does
+// not use nearby payload positions or transport completion as substitutes.
 type DecodedGenerateResponse struct {
 	Text           string
 	Thought        string

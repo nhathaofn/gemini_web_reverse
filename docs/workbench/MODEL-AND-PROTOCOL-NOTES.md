@@ -28,9 +28,9 @@ leaves model/request/session-dependent slots empty.
 No reviewed fixture, profile fact, or direct reference parser establishes the
 private upstream positions for a response identifier or terminal finish reason.
 The state layer may preserve either fact only if a future reviewed decoder
-supplies it; it does not create one. CP-002/PP-001 therefore marks F-003
-`BLOCKED_PENDING_DECISION` until the owner supplies evidence or approves a
-canonical clarification.
+supplies it; it does not create one. The owner approved CP-002/PP-001 with
+constraints, so F-003 is resolved at the canonical contract boundary as
+optional/omit-only without adding a private index.
 
 ## Phase 5 request/response boundary
 

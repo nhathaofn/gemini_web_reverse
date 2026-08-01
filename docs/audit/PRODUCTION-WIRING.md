@@ -11,7 +11,7 @@
 | Model resolver | `internal/runtime/generate.go:75-82`; `internal/models/resolver.go:85-180` | EXACT_MATCH |
 | Attachment preparation / builder | `internal/geminiweb/provider.go:95-103`; `request_builder.go:39-146`; `domain/content.go:111-123` | EXACT_MATCH; unsupported options fail in preflight |
 | Reverse transport | `internal/geminiweb/transport.go:111-175` | EXACT_MATCH |
-| Response decoder / canonical response | `provider.go:108-128`; `runtime/generate.go:91-151` | BLOCKED_PENDING_DECISION (F-003 semantic evidence) |
+| Response decoder / canonical response | `provider.go:108-128`; `runtime/generate.go:91-151`; `internal/domain/conversation.go:5-15` | EXACT_MATCH under F-003 optional/omit-only contract; no unproven decoder index |
 | Release/health/metrics | state updates in `runtime/generate.go:84-89` | EXACT_MATCH |
 
 ## Stream proof

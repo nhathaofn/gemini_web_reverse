@@ -32,7 +32,8 @@ request tuple is not evidence for an incoming position. The Python reference
 generates compatibility-facing response IDs and terminal reasons and is not
 upstream evidence. Local fixtures likewise prove only the reviewed
 conversation/choice/text facts. Consequently neither behavior was inherited;
-CP-002/PP-001 records the `F-003: BLOCKED_PENDING_DECISION` evidence gate.
+CP-002/PP-001 records the owner-approved optional/omit-only F-003 contract
+boundary; no private index or synthetic value was added.
 | `internal/geminiweb/provider.go`, `internal/runtime/*`, `internal/api/internal/*` | GWR-ARCH-001 canonical request flow and GWR-PLAN-001 P05 | new implementation | One concrete Gemini Web reverse provider per account binding; exact canonical route with no compatibility/provider router/fallback. |
 | `internal/geminiweb/{stream_decoder,stream_state,provider_stream}.go` | Python `gemini_web2api/gemini.py` (`generate_stream`, `_extract_texts_from_line`) | safety rewrite | Bounded byte framing and strict named-profile records replace permissive line discard/non-stream fallback; same-account retry keeps only exact cumulative prefixes. |
 | `internal/runtime/{stream,cancel}.go`, `internal/api/internal/{stream,cancel}.go` | GWR-ARCH-001 streaming contract and GWR-PLAN-001 P06 | new implementation | Canonical sequence/SSE flush/cancellation use one reverse provider; no token splitting, timing-generated output, or fake cancel success. |

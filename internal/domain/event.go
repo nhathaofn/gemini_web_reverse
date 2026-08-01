@@ -30,8 +30,10 @@ type Event struct {
 	Model        *ResolvedModel     `json:"model,omitempty"`
 	Conversation *ConversationState `json:"conversation,omitempty"`
 	Error        *RuntimeError      `json:"error,omitempty"`
-	FinishReason string             `json:"finish_reason,omitempty"`
-	Metadata     map[string]any     `json:"metadata,omitempty"`
+	// FinishReason is optional upstream metadata. Terminality is determined by
+	// Type, so an unavailable upstream reason is omitted rather than guessed.
+	FinishReason string         `json:"finish_reason,omitempty"`
+	Metadata     map[string]any `json:"metadata,omitempty"`
 }
 
 func NewEvent(sequence int64, requestID string, eventType EventType) Event {

@@ -161,6 +161,35 @@ func TestOpenAPIEventAndErrorTaxonomyMatchDomain(t *testing.T) {
 	}
 }
 
+func TestOpenAPIResponseIdentityAndFinishReasonAreOptionalStrings(t *testing.T) {
+	document := loadOpenAPIDocument(t)
+	schemas := objectValue(t, objectValue(t, document, "components"), "schemas")
+
+	conversation := objectValue(t, schemas, "ConversationState")
+	conversationProperties := objectValue(t, conversation, "properties")
+	assertOptionalStringProperty(t, conversation, conversationProperties, "response_id")
+
+	event := objectValue(t, schemas, "Event")
+	eventProperties := objectValue(t, event, "properties")
+	assertOptionalStringProperty(t, event, eventProperties, "finish_reason")
+}
+
+func assertOptionalStringProperty(t *testing.T, schema, properties map[string]any, field string) {
+	t.Helper()
+	property := objectValue(t, properties, field)
+	if got, want := property["type"], "string"; got != want {
+		t.Fatalf("%s.type = %#v, want %q", field, got, want)
+	}
+	if _, nullable := property["nullable"]; nullable {
+		t.Fatalf("%s must use omission rather than nullable representation", field)
+	}
+	for _, required := range arrayValue(t, schema, "required") {
+		if required == field {
+			t.Fatalf("%s unexpectedly appears in required fields", field)
+		}
+	}
+}
+
 func loadOpenAPIDocument(t *testing.T) map[string]any {
 	t.Helper()
 	path := filepath.Join(projectRoot(t), "api", "internal-v1.openapi.yaml")

@@ -6,10 +6,10 @@ credential-backed upstream request.
 
 | Group | Command | Result | Verified scope |
 |---|---|---|---|
-| Forbidden dependencies | `./scripts/check-forbidden-deps.sh` via installed Git Bash | PASS | no prohibited dependencies/imports. |
-| Forbidden hosts | `./scripts/check-forbidden-hosts.sh` via installed Git Bash | PASS | no forbidden production host path. |
+| Forbidden dependencies | `./scripts/check-forbidden-deps.sh` via installed Git Bash at `C:\\Program Files\\Git\\bin\\bash.exe` | PASS | no prohibited dependencies/imports. |
+| Forbidden hosts | `./scripts/check-forbidden-hosts.sh` via installed Git Bash at `C:\\Program Files\\Git\\bin\\bash.exe` | PASS | no forbidden production host path. |
 | Formatting | `gofmt -w` then `gofmt -l` over owned Go files | PASS | formatter reported no remaining files. |
-| Git whitespace check | `git diff --check` | BLOCKED (not a Git worktree) | Exact command was attempted; Git exited 1 with “Not a git repository”. |
+| Git whitespace check | `git diff --check` | PASS | Root repository initialized at commit `8c4fe92c0b2eae16be9cf79fcda7f49841d0bc7d`; working tree has no whitespace errors. |
 | Static analysis | `go vet ./...` | PASS | complete Go module. |
 | Internal | `go test ./internal/... -count=1` | PASS | canonical boundary, provider, protocol, runtime, streaming, auth, media, tool, config, observability. |
 | Contract | `go test ./tests/contract/... -count=1` | PASS | schema and deployment contract assertions. |
@@ -25,3 +25,28 @@ credential-backed upstream request.
 Docker is installed but its daemon is unavailable. No test was skipped to make
 a command pass. `LIVE_SMOKE_GATE: NOT_AUTHORIZED` because
 `ALLOW_LIVE_SMOKE` is not `true`.
+
+## F-003 continuation verification
+
+The owner-approved `APPROVED_WITH_CONSTRAINTS` contract was applied after the
+historical rows above. The current working-tree commands all exited `0`:
+
+| Group | Command | Result | F-003 evidence |
+|---|---|---|---|
+| Formatting | `gofmt -w (rg --files -g '*.go')` | PASS | PowerShell equivalent of the requested recursive format operation. |
+| Whitespace | `git diff --check` | PASS | no whitespace errors. |
+| Static analysis | `go vet ./...` | PASS | full module. |
+| Internal | `go test ./internal/... -count=1` | PASS | optional DTO, decoder/state, mapper, stream, and regression coverage. |
+| Contract | `go test ./tests/contract/... -count=1` | PASS | optional string fields, absent values, and schema requiredness. |
+| Integration | `go test ./tests/integration/... -count=1` | PASS | route/runtime/reverse path and true streaming remain intact. |
+| Security | `go test ./tests/security/... -count=1` | PASS | reverse-only and secret-boundary regressions remain intact. |
+| Reverse-only | `go test ./tests/reverse_only/... -count=1` | PASS | sole `gemini_web_reverse` engine remains enforced. |
+| Full suite | `go test ./... -count=1` | PASS | all packages. |
+| Binary compile | `go build ./...` | PASS | `cmd/runtime` and all packages; Go `1.26.5`, `windows/amd64`. |
+
+New assertion locations: `internal/domain/optional_fields_test.go:9-124`,
+`internal/runtime/generate_test.go:50-94`,
+`internal/runtime/stream_test.go:13-52`,
+`internal/geminiweb/stream_state_test.go:42-76`, and
+`tests/contract/schema_test.go:164-190`. No test was removed, weakened, or
+skipped.

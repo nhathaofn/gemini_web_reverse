@@ -13,7 +13,6 @@ func TestEventLifecycleAcceptsCanonicalDynamicStream(t *testing.T) {
 	text := NewEvent(3, requestID, EventTextDelta)
 	text.TextDelta = "Xin chào"
 	completed := NewEvent(4, requestID, EventResponseCompleted)
-	completed.FinishReason = "stop"
 
 	if err := ValidateEventLifecycle([]Event{started, resolved, text, completed}, true); err != nil {
 		t.Fatalf("ValidateEventLifecycle() error = %v", err)

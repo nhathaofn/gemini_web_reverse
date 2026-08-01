@@ -143,7 +143,7 @@ status is the verification table at the top of this file and the task ledger.
 
 | Requirement | Task | Actual evidence | Remaining limit |
 |---|---|---|---|
-| TST-* | P12-T01 | `gofmt -l`, `go vet ./...`, and `go test ./...` passed; equivalent reverse-only forbidden scans, Compose config, and Kustomize render passed. | CI Bash process itself was unavailable because `/bin/bash` is absent; no image build was run. |
+| TST-* | P12-T01 | `gofmt -l`, `go vet ./...`, `go test ./...`, both Git Bash forbidden scans, Compose config, Kustomize render, and `git diff --check` passed. | Docker daemon unavailable; no image build was run. |
 | SRC-* | P12-T03 | Reference license/project manifests and named direct source paths audited; MIT `NOTICE` added. | No release artifact was produced. |
 | REV-001..012 | P12-T04 | Reverse-only/contract/deployment suites and static audit passed. | Live Cilium enforcement and operator-owned reverse smoke are intentionally not substituted. |
 

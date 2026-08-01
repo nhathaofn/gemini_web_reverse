@@ -23,6 +23,9 @@ func TestDecodeGenerateResponseParsesReviewedWRBFRFixture(t *testing.T) {
 	if decoded.ConversationID != "conversation-1" || decoded.ChoiceID != "choice-1" || decoded.ResponseID != "" {
 		t.Fatalf("decoded conversation state = %#v", decoded)
 	}
+	if decoded.FinishReason != "" {
+		t.Fatalf("decoded finish reason = %q, want absent from reviewed fixture", decoded.FinishReason)
+	}
 	if len(decoded.Candidates) != 1 || decoded.Candidates[0].Text != "answer" {
 		t.Fatalf("decoded candidates = %#v", decoded.Candidates)
 	}

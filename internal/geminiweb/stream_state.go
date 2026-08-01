@@ -130,6 +130,9 @@ func (s *StreamState) mergeSnapshot(decoded DecodedGenerateResponse) {
 	if decoded.ConversationID != "" {
 		s.snapshot.ConversationID = decoded.ConversationID
 	}
+	// These optional fields are carried only when the decoder supplied an
+	// explicit, verified fact. EOF, cancellation, and local request metadata
+	// are not response identifiers or finish reasons.
 	if decoded.ResponseID != "" {
 		s.snapshot.ResponseID = decoded.ResponseID
 	}

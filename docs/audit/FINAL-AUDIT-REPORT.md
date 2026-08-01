@@ -26,7 +26,7 @@ README files were not used as technical authority.
 |---|---|---|---|---|
 | F-001 | Credential-like metadata variants were not normalized. | `internal/domain/request.go`, request regressions. | focused domain and full suite passed. | RESOLVED |
 | F-002 | Options could influence selection but be rejected later by the builder. | `internal/runtime/generate.go`, `stream.go`, `internal/geminiweb/request_builder.go`, `OPTION-SUPPORT-MATRIX.md`. | internal, integration, and full suites passed. | RESOLVED |
-| F-003 | No reviewed response-ID or finish-reason private position exists. | CP-002/PP-001, fixtures, `protocol/fields.go`, decoder/state evidence. | decoder/state/full suites pass for proven fields. | BLOCKED_PENDING_DECISION |
+| F-003 | No reviewed response-ID or finish-reason private position exists. | Owner-approved CP-002/PP-001; optional DTO/schema semantics; omit-only mapper/stream tests; no private index or synthetic value. | required internal, contract, integration, security, reverse-only, full suites and Go build pass. | RESOLVED |
 | F-004 | File-reference name was trusted as more than a presentation label. | `internal/domain/content.go`, regressions. | domain and full suite passed. | RESOLVED |
 | F-005 | Loaded configuration keys did not all affect production behavior. | config/session/resolver/runtime/app/observability wiring; `CONFIGURATION-INVENTORY.md`. | config, app, runtime, integration, and full suites passed. | RESOLVED |
 | F-006 | Kubernetes used a fake release image placeholder. | `deploy/kubernetes/deployment.yaml`, `kustomization.yaml`, release documentation. | deployment tests and `kubectl kustomize` passed. | RESOLVED (injection mechanism) |
@@ -37,20 +37,21 @@ README files were not used as technical authority.
 
 ## F-003 evidence boundary
 
-F-003 is the only unresolved repository audit finding. The reviewed fixtures
-and direct reference parsers establish conversation and choice information but
-not upstream response-ID or terminal finish-reason semantics. No private index,
-synthetic ID, or inferred `stop` value was added. CP-002/PP-001 asks the owner
-to either provide safe direct evidence or approve a contract clarification.
+F-003 was the only unresolved repository audit finding before this
+continuation. The reviewed fixtures and direct reference parsers establish
+conversation and choice information but not upstream response-ID or terminal
+finish-reason semantics. The owner approved the optional/omit-only contract;
+no private index, synthetic ID, or inferred `stop` value was added.
 
 ## Executed verification
 
-The following all passed: both repository forbidden scanners through Git Bash,
-formatting, `go vet ./...`, focused internal/contract/integration/security/
-reverse-only test suites, `go test ./... -count=1`, `go build ./...`, Docker
-Compose configuration rendering, and Kustomize rendering. `git diff --check`
-was attempted and exited 1 because Git reports that this workspace is not a
-repository; no whitespace result is claimed.
+The following all passed: both repository forbidden scanners through the
+installed Git Bash, formatting, `go vet ./...`, focused
+internal/contract/integration/security/reverse-only test suites,
+`go test ./... -count=1`, `go build ./...`, Docker Compose configuration
+rendering, Kustomize rendering, and `git diff --check`. The current repository
+root is commit `8c4fe92c0b2eae16be9cf79fcda7f49841d0bc7d`; no uncommitted
+whitespace error remains.
 
 See `TEST-VERIFICATION.md` for exact commands and
 `RELEASE-VERIFICATION.md` for deployment limits.
@@ -59,21 +60,22 @@ See `TEST-VERIFICATION.md` for exact commands and
 
 ```text
 F-002: RESOLVED
-F-003: BLOCKED_PENDING_DECISION
+F-003: RESOLVED
 F-005: RESOLVED
 F-006: RESOLVED
 F-007: RESOLVED
 F-008: RESOLVED
 F-010: RESOLVED (LOCAL_SCOPE)
 
-STATIC_AUDIT_GATE: BLOCKED (F-003 requires a protocol/contract decision)
+STATIC_AUDIT_GATE: PASS (repository contract decision and regression applied)
 TEST_GATE: PASS
 BUILD_GATE: PASS
 DEPLOYMENT_VERIFICATION_GATE: BLOCKED (Docker daemon unavailable; no deployed cluster evidence)
 LIVE_SMOKE_GATE: NOT_AUTHORIZED
 
-PROJECT_AUDIT_GATE: BLOCKED
-REASON: F-003_REQUIRES_CONTRACT_OR_PROTOCOL_DECISION
+PROJECT_AUDIT_GATE: PASS
+PRODUCTION_APPROVAL: BLOCKED
+REASON: CONTAINER_STAGING_AND_LIVE_VERIFICATION_INCOMPLETE
 ```
 
 No release pass is asserted. `ALLOW_LIVE_SMOKE` is not `true`, and no

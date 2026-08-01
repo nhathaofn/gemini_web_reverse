@@ -1,17 +1,17 @@
 # Blockers
 
-## Active F-003 protocol/contract evidence gate
+## Closed F-003 protocol/contract evidence gate
 
-`F-003: BLOCKED_PENDING_DECISION`. The locked canonical contract exposes
-response-ID and terminal finish-reason semantics, but reviewed sanitized
-fixtures and direct source do not establish their Gemini Web private response
-positions. CP-002/PP-001 records the required owner choice: supply safe direct
-evidence so named profile fields and tests can be added, or approve an explicit
-canonical clarification. No guessed array index, synthetic identifier, or
-synthetic `stop` reason is permitted.
+`F-003: RESOLVED` under owner-approved `APPROVED_WITH_CONSTRAINTS` CP-002/
+PP-001. Reviewed sanitized fixtures and direct source still do not establish
+Gemini Web private response positions, so the canonical `response_id` and
+`finish_reason` fields are optional and omitted without verified upstream data.
+No guessed array index, synthetic identifier, or synthetic `stop` reason was
+added.
 
-This is the sole unresolved repository audit finding. It does not authorize a
-contract change and does not block independent test/build/documentation work.
+This was the sole unresolved repository audit finding. The contract tests,
+mapper tests, stream tests, full regression, and Go build passed after the
+approval. It does not block the independent container/cluster/live gates.
 
 ## Resolved Phase 8 contract and implementation gates
 
@@ -55,14 +55,14 @@ suite.
 
 ## Other constraints
 
-- The workspace is not a Git repository, so prior commit/build/test history
-  cannot be independently established.
+- The current workspace is a Git repository at root commit
+  `8c4fe92c0b2eae16be9cf79fcda7f49841d0bc7d`; prior pre-initialization history
+  remains unavailable, but current verification is independently repeatable.
 - Tests and builds remain deferred through Phase 11. Phase 12 is the first
   authorized verification phase.
 - Phase 12 local verification passed: formatting, vet, full Go tests, both
-  Git-Bash forbidden scans, Compose configuration, and Kustomize rendering.
-  `git diff --check` was attempted but Git reported that this workspace is not
-  a repository.
+  Git-Bash forbidden scans, Compose configuration, Kustomize rendering, and
+  `git diff --check`.
 - Live smoke testing remains blocked unless the operator mounts an authorized
   credential through the intended secret path.
 - Release candidate creation remains blocked without an explicitly authorized

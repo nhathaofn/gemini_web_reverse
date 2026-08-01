@@ -106,7 +106,7 @@ proxy, browser, debug service, or unrestricted sidecar.
 
 ## Assurance status
 
-This document reflects code-reading implementation through Phase 10. Focused
-tests have been written but, under the delivery policy, tests and builds remain
-unexecuted until Phase 12. It is not a substitute for the Phase 12 verification
-record.
+This document reflects the code-reading implementation and the repository-local
+verification completed in Phase 12. It is not a substitute for the remaining
+external live-smoke, image, and cluster-enforcement evidence recorded in the
+audit/release records.

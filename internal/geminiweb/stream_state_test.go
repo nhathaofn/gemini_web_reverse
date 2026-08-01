@@ -45,3 +45,33 @@ func TestStreamStateRejectsGeneratedMediaPrefixMismatch(t *testing.T) {
 		t.Fatalf("error = %#v, want stream_decode_failed", err)
 	}
 }
+
+func TestStreamStateCarriesOnlyExplicitOptionalFacts(t *testing.T) {
+	state := NewStreamState()
+	if _, err := state.Apply(DecodedGenerateResponse{
+		ConversationID: "conversation-1",
+		ChoiceID:       "choice-1",
+		Text:           "answer",
+		ResponseID:     "verified-response",
+		FinishReason:   "verified-reason",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	snapshot := state.Snapshot()
+	if snapshot.ResponseID != "verified-response" || snapshot.FinishReason != "verified-reason" {
+		t.Fatalf("optional facts = %#v", snapshot)
+	}
+
+	withoutOptionalFacts := NewStreamState()
+	if _, err := withoutOptionalFacts.Apply(DecodedGenerateResponse{
+		ConversationID: "conversation-1",
+		ChoiceID:       "choice-1",
+		Text:           "answer",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	missing := withoutOptionalFacts.Snapshot()
+	if missing.ResponseID != "" || missing.FinishReason != "" {
+		t.Fatalf("optional facts were synthesized: %#v", missing)
+	}
+}

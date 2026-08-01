@@ -17,7 +17,7 @@
 | D-013 | Do not infer tool declarations, allowlists, or JSON Schemas from message content or metadata. | TOOL-001..005, CP-001, Phase-8 entry audit | fixed |
 | D-014 | Accept CP-001 only for optional `tools` with `name`, optional `description`, and required `input_schema`. | Owner authorization 2026-07-31 | fixed |
 | D-015 | Reject reverse-unsupported canonical generation options before account selection and model resolution. | F-002, option matrix, no silent option drop | fixed |
-| D-016 | Do not define a response-ID or finish-reason private index without sanitized fixture/direct-source proof. | F-003, CP-002/PP-001 | pending owner decision |
+| D-016 | Do not define a response-ID or finish-reason private index without sanitized fixture/direct-source proof; the canonical fields remain optional and absent when unverified. | F-003, CP-002/PP-001 | fixed with constraints |
 | D-017 | Every loaded configuration key must be validated and affect a documented production behavior or be removed. | F-005 configuration inventory | fixed |
 
 ## D-010 â€” Byte-framed stream parser and prefix-safe retry
@@ -145,3 +145,22 @@ re-exports only the fixed server, route, and authorizer constructors/types to
 the composition root. It has no route selection, credential access, raw Gemini
 HTTP construction, provider interface, or fallback behavior; the nested API
 implementation remains the canonical handler owner.
+
+## D-021 - F-003 optional fields without invented protocol data
+
+Date: 2026-07-31
+
+The owner approved CP-002 / PP-001 with constraints. `conversation.response_id`
+and `event.finish_reason` are optional canonical fields. The runtime may emit a
+value only when the active reverse decoder has a verified upstream fact; with
+the current reviewed profile both fields remain absent. The repository's
+existing `omitempty` convention is retained for non-stream conversation state
+and streaming terminal events.
+
+No request ID, conversation ID, event ID, timestamp, generated UUID,
+tool-call ID, EOF, cancellation, or compatibility-layer value may substitute
+for `response_id` or `finish_reason`. Terminality remains determined by
+`response.completed` or `response.failed`. No private payload index, route,
+event type, provider wiring, or inference mechanism is added. A future field
+implementation requires new direct evidence, a named protocol-profile field,
+sanitized fixtures, and regression tests.
